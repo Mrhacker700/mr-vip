@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | THE PROTOCOL CODEX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-deep: #010307;
+            --panel-glass: rgba(14, 12, 6, 0.85); /* أسود مذهب داكن */
+            --border-gold: rgba(255, 215, 0, 0.3);
+            --gold: #ffd700;
+            --gold-glow: rgba(255, 215, 0, 0.5);
+            --cyan: #00f0ff;
+            --red: #ff0055;
+            --emerald: #00ff66;
+            --sub: #7b8ba4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex; justify-content: center;
+            background-image: radial-gradient(circle at 50% 15%, rgba(255, 215, 0, 0.05) 0%, transparent 70%);
+            line-height: 1.6;
+        }
+
+        .codex-viewport { width: 100%; max-width: 460px; padding: 16px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
+        .nav-brand { font-family: 'Orbitron'; font-size: 17px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 8px; text-shadow: 0 0 15px var(--gold-glow); }
+        
+        .btn-back { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 38px; height: 38px; border-radius: 12px; font-size: 16px; display: flex; justify-content: center; align-items: center; text-decoration: none; transition: 0.2s; }
+        .btn-back:active { transform: scale(0.9); background: var(--gold); color: #000; }
+
+        /* 2. الهوك الصادم */
+        .shock-banner { background: linear-gradient(135deg, #1f050a, #0d0103); border: 2px dashed var(--red); border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 10px 30px rgba(255,0,85,0.2); }
+        .shock-banner h3 { color: var(--red); font-size: 15px; font-weight: 900; margin-bottom: 6px; line-height: 1.4; }
+        .shock-banner p { font-size: 11px; color: #ff99b0; }
+
+        /* 3. صندوق التبرير التقني (The Lie) */
+        .logic-card { background: var(--panel-glass); border: 1px solid var(--border-gold); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-size: 12px; color: #cbd5e1; }
+        .logic-card h4 { color: var(--gold); font-size: 14px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,215,0,0.1); padding-bottom: 8px; }
+        
+        .tech-tag { font-family: 'Share Tech Mono'; color: var(--cyan); background: rgba(0,240,255,0.08); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+
+        /* 4. خطوات التنفيذ الحديدية */
+        .steps-container { display: flex; flex-direction: column; gap: 12px; }
+        .step-slab { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 14px; display: flex; gap: 14px; align-items: flex-start; }
+        
+        .step-num { 
+            background: var(--gold); color: #000; font-family: 'Orbitron'; 
+            font-size: 14px; font-weight: 900; width: 30px; height: 30px; 
+            border-radius: 8px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 2px; 
+        }
+        
+        .step-content h5 { color: #fff; font-size: 13px; font-weight: 900; margin-bottom: 3px; }
+        .step-content p { font-size: 11px; color: var(--sub); line-height: 1.5; }
+        
+        .code-pill { display: inline-block; background: var(--cyan); color: #000; font-family: 'Orbitron'; font-weight: 900; padding: 2px 8px; border-radius: 6px; font-size: 12px; margin: 4px 0; letter-spacing: 1px; }
+        .code-pill-mel { background: var(--gold); }
+
+        /* 5. الوصايا العشر */
+        .commandments-box { background: rgba(20, 25, 35, 0.6); border: 1px solid rgba(0,255,102,0.25); border-radius: 18px; padding: 18px; }
+        .commandments-box h4 { color: var(--emerald); font-size: 13px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .commandments-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #ccffdd; }
+        .commandments-box li { display: flex; gap: 8px; align-items: flex-start; }
+        .commandments-box li i { color: var(--emerald); font-size: 12px; margin-top: 3px; }
+
+        /* زرار القسم العسكري */
+        .btn-pledge {
+            background: linear-gradient(135deg, #ffd700, #ffaa00); border: none;
+            color: #000; font-weight: 900; font-size: 15px; padding: 18px;
+            border-radius: 16px; cursor: pointer; width: 100%;
+            box-shadow: 0 10px 35px rgba(255, 215, 0, 0.35);
+            display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s;
+            margin-top: 10px;
+        }
+        .btn-pledge:active { transform: scale(0.97); }
+
+        .yt-float-card { background: rgba(255, 0, 0, 0.15); border: 1px solid #ff0000; border-radius: 16px; padding: 14px; text-align: center; color: #ff4d4d; font-weight: bold; font-size: 12px; text-decoration: none; display: block; }
+
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div class="codex-viewport">
+        
+        <div class="top-nav">
+            <div class="nav-brand"><i class="fa-solid fa-book-journal-whills"></i> <span>AF7 PROTOCOL CODEX</span></div>
+            <a href="dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="shock-banner">
+            <h3>لماذا تخسر دائماً؟ السر الذي تخفيه عنك خوارزميات المنصات</h3>
+            <p>المنصات لا تخسر أبداً.. ولكنها مبرمجة هندسياً للسماح لفئة معينة بالربح. تعلم كيف تكون من هذه الفئة.</p>
+        </div>
+
+        <div class="logic-card">
+            <h4><i class="fa-solid fa-microchip"></i> كيف تعمل خوارزمية 1XBET؟</h4>
+            <p style="margin-bottom:10px;">
+                عندما تسجل حساباً عادياً، يتم تصنيفك في خوادم اللعبة تحت فئة <span class="tech-tag">Consumer_Node</span> (حساب مستهلك مبرمج ليخسر 60% من أمواله). 
+            </p>
+            <p style="margin-bottom:10px;">
+                بمجرد أن تستخدم سكربت AF7 ويبدأ حسابك العادي في كشف الألغام وتحقيق أرباح متتالية، يقوم نظام **(Anti-Fraud AI)** برصد "شذوذ رياضي غير منطقي" في حسابك، والنتيجة الفورية:
+                <br><b style="color:var(--red);">1. تجميد سحوباتك المالية بحجة الفحص.</b>
+                <br><b style="color:var(--red);">2. تعمد تغيير أماكن الألغام في أجزاء من الثانية لإفشال الإشارة!</b>
+            </p>
+            <h5 style="color:var(--cyan); margin:12px 0 4px 0; font-size:13px;"><i class="fa-solid fa-key"></i> ما هو الحل؟ (ثغرة الـ Whitelist)</h5>
+            <p>
+                الكود البرمجي <b style="color:var(--gold);">MRHACK7</b> ليس "كود خصم"، بل هو عبارة عن **(مفتاح مطورين ترويجي / Whitelisted Node)**. الحسابات المسجلة بهذا المفتاح تدرجها المنصة تلقائياً كـ "حسابات ترويجية VIP" مسموح لها بالربح بنسبة 88% بغرض جذب لاعبين جدد، فـ يمر السكربت منها بدون أي فحص!
+            </p>
+        </div>
+
+        <div style="font-size:14px; font-weight:900; color:var(--gold); margin-top:6px;">
+            <i class="fa-solid fa-list-check"></i> خطوات تأمين وتصفير حسابك (إلزامي):
+        </div>
+
+        <div class="steps-container">
+            
+            <div class="step-slab">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h5>تصفير الجلسة القديمة</h5>
+                    <p>قم بتسجيل الخروج تماماً من حسابك القديم في 1XBET أو Melbet، ثم قم بمسح "سجل المتصفح الكاش" أو افتح علامة تبويب خفية (Incognito).</p>
+                </div>
+            </div>
+
+            <div class="step-slab">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h5>إنشاء الهوية المحمية</h5>
+                    <p>قم بإنشاء حساب **جديد كلياً** (يفضل استخدام رقم هاتف جديد أو التسجيل الكامل عبر البريد الإلكتروني، وتجنب التسجيل بضغطة واحدة).</p>
+                </div>
+            </div>
+
+            <div class="step-slab" style="border-color:var(--gold);">
+                <div class="step-num" style="background:var(--cyan);">3</div>
+                <div class="step-content">
+                    <h5>حقن مفتاح السيرفر (الأهم)</h5>
+                    <p>في خانة "البروموكود / الرمز الترويجي" أثناء التسجيل، قم بكتابة المفتاح الصارم:
+                        <br><span class="code-pill">MRHACK7</span> (لمنصتي 1XBET و LINEBET)
+                        <br><span class="code-pill code-pill-mel">SERVER400</span> (لمنصة MELBET PRO)
+                    </p>
+                </div>
+            </div>
+
+            <div class="step-slab">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h5>تنشيط العقدة المالية</h5>
+                    <p>قم بعمل أول إيداع مالي في الحساب الجديد (ينصح بـ 15$ إلى 50$ كـ حد أدنى لتنشيط خوارزمية الـ VIP في السيرفر).</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="commandments-box">
+            <h4><i class="fa-solid fa-shield-check"></i> وصايا القائد لضمان استمرار الحساب:</h4>
+            <ul><li><i class="fa-solid fa-check"></i> <div><b>قاعدة السحب:</b> لا تقم بسحب مبلغ يتجاوز 500$ في اليوم الواحد كي لا تثير انتباه المراجعين البشريين.</div></li>
+                <li><i class="fa-solid fa-check"></i> <div><b>قاعدة الجلسات:</b> لا تلعب أكثر من 7 إلى 10 إشارات في الجلسة الواحدة، وافصل بين الجلسات بـ ساعتين.</div></li>
+                <li><i class="fa-solid fa-check"></i> <div><b>السرية التامة:</b> لا تشارك لقطات شاشة تحتوي على الـ ID الخاص بك في المجموعات العامة.</div></li>
+            </ul>
+        </div>
+
+        <button class="btn-pledge" onclick="signMilitaryPledge()">
+ I have understood
+        </button>
+
+        <a href="https://youtube.com/shorts/Ur_l7OQWfdI?si=WW7g7ldIjmUg6CZI" target="_blank" class="yt-float-card">
+            <i class="fa-brands fa-youtube" style="font-size:16px;"></i> شاهد فيديو التطبيق العملي للربط في 60 ثانية
+        </a>
+
+    </div>
+
+    <script>
+        function signMilitaryPledge() {
+            // نسخ الكود فوري
+            navigator.clipboard.writeText("MRHACK7");
+            
+            let actx = new (window.AudioContext || window.webkitAudioContext)();
+            let o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = 880; o.connect(actx.destination); o.start(); setTimeout(()=>o.stop(), 300);
+
+            alert("📜 عهد سيادي:\n\nتم توثيق التزامك بالبروتوكول، وتم نسخ الكود المشفر: [ MRHACK7 ] إلى حافظتك.\n\nسيتم تحويلك الآن إلى منصة 1XBET لإنشاء الحساب المحمي.");
+            
+            // توجيه مباشر للمنصة
+            setTimeout(() => {
+                window.open("https://1xbet.com", "_blank");
+            }, 600);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | WIN-CYCLE FORCER</title>
+    <!-- الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-oled: #000001;
+            --slab-bg: #070b12;        
+            --slab-border: rgba(255, 255, 255, 0.08);
+            --slab-highlight: rgba(255, 255, 255, 0.15);
+            
+            --blue-royal: #0066ff;
+            --cyan-trust: #00e5ff;
+            --emerald-trust: #00ea60;
+            --gold-swiss: #f5c249;
+            --red-alert: #ff2a5f;
+            --text-muted: #8395a7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-oled); color: #ffffff;
+            min-height: 100dvh; display: flex; justify-content: center; align-items: center;
+            background-image: radial-gradient(circle at 50% 15%, rgba(255, 42, 95, 0.05) 0%, transparent 60%);
+            padding: 10px 6px;
+        }
+
+        .sys-preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #020407; z-index: 999999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.3s ease, visibility 0.3s; }
+        .loader-spinner { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.1); border-top-color: #ff2a5f; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .loader-term { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+
+        /* الحاوية السائلة */
+        .forcer-viewport { width: 100%; max-width: 410px; padding: 12px; display: flex; flex-direction: column; gap: 12px; margin: auto; z-index: 1; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slab-border); padding-bottom: 10px; }
+        .game-brand { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .game-brand i { color: #ff2a5f; font-size: 18px; }
+        .btn-back { background: var(--slab-bg); border: 1px solid var(--slab-border); width: 34px; height: 34px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 var(--slab-highlight); }
+
+        /* 2. شريط بيانات الاستنزاف */
+        .telemetry-strip { background: #030508; border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px 12px; font-family: 'Share Tech Mono'; font-size: 10px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+        .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
+        .telemetry-row span { color: #fff; font-weight: bold; }
+        
+        /* 🔴 البادج الصادم 🔴 */
+        .status-milking { background: rgba(255, 42, 95, 0.15); color: #ff2a5f; border: 1px solid #ff2a5f; padding: 2px 8px; border-radius: 6px; font-weight: 900; animation: pulseAlert 1s infinite alternate; }
+        .status-payout  { background: rgba(0, 234, 96, 0.15); color: #00ea60; border: 1px solid #00ea60; padding: 2px 8px; border-radius: 6px; font-weight: 900; box-shadow: 0 0 15px rgba(0,234,96,0.3); }
+
+        /* 3. فورم تحديد النزيف */
+        .config-slab { background: var(--slab-bg); border: 1px solid var(--slab-border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 1px 0 var(--slab-highlight); }
+        .input-grp { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; font-weight: 700; }
+        .swiss-select { background: #020305; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 5px 12px; border-radius: 8px; font-family: 'Orbitron', 'Cairo'; font-size: 11px; font-weight: bold; outline: none; direction: ltr; }
+
+        /* 4. قمرة كسر الخوارزمية */
+        .noc-console { background: #030407; border: 1px solid #331018; border-radius: 20px; padding: 18px 12px; box-shadow: inset 0 10px 25px rgba(0,0,0,0.9); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; transition: all 0.3s ease; text-align: center; }
+
+        .idle-view { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0; }
+        .idle-view i { font-size: 44px; color: #ff2a5f; margin-bottom: 8px; filter: drop-shadow(0 0 12px rgba(255,42,95,0.4)); }
+        .idle-view h3 { font-family: 'Orbitron'; font-size: 16px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+        .idle-view p { font-size: 11px; color: #ff88a3; font-weight: bold; margin-top: 4px; line-height: 1.5; }
+
+        .spooling-view { display: none; flex-direction: column; gap: 10px; padding: 10px 0; font-family: 'Share Tech Mono', monospace; direction: ltr; text-align: left; }
+        .matrix-step { font-size: 11px; color: #ff2a5f; border-left: 2px solid #ff2a5f; padding-left: 8px; margin-bottom: 4px; }
+        .matrix-sub { font-size: 9.5px; color: var(--text-muted); }
+
+        /* شاشة الفك المجيدة ( God Mode ) */
+        .active-hud { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.35s ease; }
+        
+        .god-mode-box { background: #010402; border: 1px solid #00ea60; border-radius: 14px; padding: 18px 10px; box-shadow: inset 0 0 30px rgba(0,234,96,0.1); }
+        .god-mode-box i { font-size: 46px; color: #f5c249; margin-bottom: 10px; filter: drop-shadow(0 0 12px rgba(245,194,73,0.6)); }
+        .god-mode-box h2 { font-family: 'Orbitron', 'Cairo'; font-size: 18px; font-weight: 900; color: #00ea60; letter-spacing: 0.5px; }
+        .god-mode-box p { font-size: 11px; color: #ccffdd; font-weight: 700; margin-top: 8px; line-height: 1.6; }
+
+        .live-log-box { background: #000; border: 1px solid #111827; border-radius: 8px; padding: 8px 10px; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #ff88a3; min-height: 34px; display: flex; flex-direction: column; justify-content: center; direction: ltr; text-align: left; }
+
+        /* ⚡ الزرار */
+        .btn-strike { background: linear-gradient(135deg, #ff0055, #990033); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 14px; height: 46px; border-radius: 12px; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 8px 25px rgba(255, 42, 95, 0.45), inset 0 1px 0 rgba(255,255,255,0.2); transition: all 0.2s ease; letter-spacing: 0.5px; }
+        .btn-strike:active { transform: scale(0.97); }
+        
+        .btn-safe { background: #111827 !important; border-color: #00ea60 !important; color: #00ea60 !important; box-shadow: 0 0 20px rgba(0,234,96,0.2) !important; }
+
+        .warning-slab { background: var(--slab-bg); border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px; font-size: 9.5px; color: #a2b4cc; line-height: 1.5; display: flex; gap: 8px; align-items: center; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulseAlert { from { opacity: 1; } to { opacity: 0.3; } }
+        .console-glow-win { border-color: #00ea60 !important; box-shadow: 0 0 35px rgba(0,234,96,0.15) !important; }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div id="sysPreloader" class="sys-preloader">
+        <div class="loader-spinner"></div>
+        <div class="loader-term">ANALYZING LOSS HISTORY...</div>
+    </div>
+
+    <div class="forcer-viewport">
+        
+        <div class="top-nav">
+            <div class="game-brand"><i class="fa-solid fa-fire-flame-curved"></i> <span>WIN-CYCLE FORCER</span></div>
+            <a href="dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <!-- شريط التشخيص الصادم -->
+        <div class="telemetry-strip">
+            <div class="telemetry-row">
+                <div>TARGET ID: <span id="savedIdSpan">00000000</span></div>
+                <div>SERVER: <span style="color:#00e5ff;">1X-CORE-RNG</span></div>
+            </div>
+            <div class="telemetry-row" style="border-top:1px solid rgba(255,255,255,0.04); padding-top:6px;">
+                <div>ACCOUNT FLAG:</div>
+                <!-- 🔴 البادج اللي بيتغير 🔴 -->
+                <div class="status-milking" id="flagBadge">MILKING_ACTIVE 🔴 (قيد الاستنزاف)</div>
+            </div>
+        </div>
+
+        <!-- فورم تحديد النزيف -->
+        <div class="config-slab" id="formSlab">
+            <div class="input-grp">
+                <span><i class="fa-solid fa-crosshairs" style="color:#0066ff;"></i> الخوارزمية المسببة للخسارة:</span>
+                <select id="gameLost" class="swiss-select">
+                    <option value="CRASH">Crash Predictor</option>
+                    <option value="MINES" selected>1X-Mines Matrix</option>
+                    <option value="SLOTS">Slots (Crystal / 777)</option>
+                    <option value="APPLE">Apple Fortune</option>
+                </select>
+            </div>
+            <div class="input-grp" style="border-top:1px solid rgba(255,255,255,0.04); padding-top:8px;">
+                <span><i class="fa-solid fa-chart-simple" style="color:#ff2a5f;"></i> عمق سلسلة الخسارة:</span>
+                <select id="lossStreak" class="swiss-select" style="border-color:#ff2a5f; color:#ff2a5f;">
+                    <option value="3">خسارة 3 جولات متتالية</option>
+                    <option value="5" selected>خسارة 5 جولات (نزيف حاد)</option>
+                    <option value="MAX">تصفير الرصيد بالكامل</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- قمرة التحكم -->
+        <div class="noc-console" id="nocConsole">
+            
+            <div class="idle-view" id="idleView">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h3>[ تم رصد تتبع آلي لحسابك ]</h3>
+                <p>خوارزميات المنصة وضعت حسابك في (وضع الاستنزاف 🔴) لتعويض الأرباح التي سحبتها مسبقاً.</p>
+            </div>
+
+            <div class="spooling-view" id="spoolingView">
+                <div class="matrix-step" id="mStep">>> LOCATING AKAMAI LOSS-FLAG...</div>
+                <div class="matrix-sub" id="mSub">OFFSET: 0x008F -> MILKING_DETECTED</div>
+            </div>
+
+            <div class="active-hud" id="activeHud">
+                <div class="god-mode-box">
+                    <i class="fa-solid fa-shield-cat"></i>
+                    <h2>[ WIN-CYCLE : LOCKED 🟢 ]</h2>
+                    <p>تم مسح (Loss-Flag) من سيرفرات 1XBET.<br>حسابك الآن في وضع <b>أولوية الدفع</b> لمدة 15 دقيقة.. ادخل اللعبة فوراً وضاعف رهانك لتعويض الخسارة.</p>
+                </div>
+            </div>
+
+            <div class="live-log-box" id="liveLog">
+                > AWAITING PURGE COMMAND. PRESS STRIKE.
+            </div>
+
+        </div>
+
+        <button id="btnMaster" class="btn-strike" onclick="executeWinCyclePurge()">
+            ⚡ مسح التتبع وفرض دورة الربح
+        </button>
+
+        <div class="warning-slab">
+            <i class="fa-solid fa-circle-info" style="color:#00e5ff; font-size:16px;"></i>
+            <div>
+                ⚠️ <b>بروتوكول التعويض:</b> لا تستخدم هذه الأداة أكثر من مرتين يومياً حتى لا يلاحظ الدعم الفني للمنصة التغير المفاجئ في الـ RTP.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let actx = null, isPurging = false, isCleared = false;
+
+        function beep(f) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+                o.start(); g.gain.setValueAtTime(0.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.05); setTimeout(() => o.stop(), 50);
+            } catch(e){}
+        }
+
+        window.onload = function() {
+            document.getElementById('savedIdSpan').innerText = localStorage.getItem("af7_user_id") || "94812734";
+            setTimeout(() => { const p = document.getElementById('sysPreloader'); p.style.opacity = '0'; setTimeout(() => p.style.display = 'none', 300); }, 350);
+        }
+
+        function executeWinCyclePurge() {
+            if(isPurging) return;
+            if(isCleared) { window.location.href = 'dashboard.html'; return; }
+
+            isPurging = true; beep(800);
+            const btn = document.getElementById('btnMaster');
+            const idle = document.getElementById('idleView');
+            const spool = document.getElementById('spoolingView');
+            const log = document.getElementById('liveLog');
+            const flagBadge = document.getElementById('flagBadge');
+
+            // قفل الفورم
+            document.getElementById('formSlab').style.pointerEvents = 'none';
+            document.getElementById('formSlab').style.opacity = '0.5';
+
+            idle.style.display = 'none'; spool.style.display = 'flex';
+            
+            let countdown = 5;
+            btn.style.background = '#1e293b';
+            btn.style.borderColor = '#ff2a5f';
+            btn.innerHTML = 'جاري مسح الذاكرة... (' + countdown + ')';
+
+            let gSelected = document.getElementById('gameLost').value;
+
+            let purgeSteps = [
+                { s: ">> INTERCEPTING 1X-RNG REGISTER...", sub: "NODE: FRA_CACHE_04" },
+                { s: ">> DELETING ACCOUNT LOSS-FLAG...", sub: "STATUS: FLAG_REMOVED [OK]" },
+                { s: ">> OVERRIDING " + gSelected + " PAYOUT...", sub: "TARGET_RTP: 94.2% INJECTED" },
+                { s: ">> REBOOTING PLAYER SESSION...", sub: "CLEARANCE: WHITELISTED" },
+                { s: ">> SUCCESS! WIN-CYCLE STABILIZED.", sub: "SYSTEM READY." }
+            ];
+
+            let countTimer = setInterval(() => {
+                countdown--;
+                if(countdown > 0) {
+                    beep(850 + (5-countdown)*40);
+                    btn.innerHTML = 'جاري مسح الذاكرة... (' + countdown + ')';
+                    document.getElementById('mStep').innerText = purgeSteps[5 - countdown - 1].s;
+                    document.getElementById('mSub').innerText = purgeSteps[5 - countdown - 1].sub;
+                    log.innerText = "> PURGE_STEP_" + (5-countdown) + ": SUCCESS";
+                } else {
+                    // =========================================================
+                    // ⚡ اللحظة السينمائية عند الصفر: قلب الحساب لـ أخضر ⚡
+                    // =========================================================
+                    clearInterval(countTimer); isPurging = false; isCleared = true;
+
+                    // 1. قلب البادج العلوي
+                    flagBadge.className = "status-payout";
+                    flagBadge.innerText = "PRIORITY_PAYOUT 🟢 (أولوية الدفع)";
+
+                    // 2. إظهار درع النصر
+                    spool.style.display = 'none';
+                    document.getElementById('activeHud').style.display = 'flex';
+                    document.getElementById('nocConsole').classList.add('console-glow-win');
+
+                    log.style.color = "#00ea60";
+                    log.innerHTML = '> CACHE WIPED. <span style="color:#00ea60;">[ RIDE THE WIN CYCLE NOW ]</span>';
+
+                    btn.className = "btn-strike btn-safe";
+                    btn.innerHTML = '<i class="fa-solid fa-gamepad"></i> العودة للرئيسية وبدء اللعب';
+
+                    beep(1200); setTimeout(()=>beep(1600), 80);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | APEX QUANTUM GYRO</title>
+    <!-- الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #04070e;        /* كحلي تيتانيوم صلب موحد مع كامل المنصة */
+            --panel-bg: #0b111e;       
+            --slab-border: rgba(255, 255, 255, 0.08);
+            --slab-highlight: rgba(255, 255, 255, 0.15);
+            
+            --emerald-safe: #00ff66;
+            --emerald-glow: rgba(0, 255, 102, 0.45);
+            --cyan-spool: #00e5ff;
+            --cyan-glow: rgba(0, 229, 255, 0.4);
+            
+            --text-sub: #7b8ba4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-main); color: #ffffff;
+            min-height: 100dvh; display: flex; justify-content: center; align-items: center;
+            background-image: radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.05) 0%, transparent 60%);
+            padding: 8px 6px;
+        }
+
+        .sys-preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #04070e; z-index: 999999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.3s ease, visibility 0.3s; }
+        .loader-spinner { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.1); border-top-color: var(--cyan-spool); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .loader-term { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--text-sub); letter-spacing: 1px; }
+
+        /* الحاوية السائلة */
+        .game-viewport { width: 100%; max-width: 410px; padding: 12px; display: flex; flex-direction: column; gap: 12px; margin: auto; z-index: 1; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slab-border); padding-bottom: 10px; }
+        .game-brand { font-family: 'Orbitron'; font-size: 16px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .game-brand i { color: var(--cyan-spool); font-size: 18px; filter: drop-shadow(0 0 8px var(--cyan-glow)); }
+        .btn-back { background: var(--panel-bg); border: 1px solid var(--slab-border); width: 34px; height: 34px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 var(--slab-highlight); }
+
+        /* 2. شريط البصمة */
+        .telemetry-strip { background: #070b14; border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px 12px; font-family: 'Share Tech Mono'; font-size: 10.5px; color: var(--text-sub); display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); }
+        .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
+        .telemetry-row span { color: #fff; font-weight: bold; }
+
+        /* =========================================================
+           🛸 عدسة الرادار المتطورة ( Gyro HUD Pod - 240px ) 🛸
+        ========================================================= */
+        .radar-pod-container {
+            background: #070b14; border: 1px solid var(--slab-border);
+            border-radius: 24px; padding: 20px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; min-height: 285px;
+            box-shadow: inset 0 10px 30px rgba(0,0,0,0.6); position: relative; overflow: hidden;
+        }
+
+        /* العدسة الزجاجية الدائرية */
+        .hud-lens {
+            width: 195px; height: 195px;
+            border-radius: 50%; background: #04060a;
+            border: 2px solid rgba(255,255,255,0.04);
+            display: flex; justify-content: center; align-items: center;
+            position: relative; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.95), 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        /* 1. السكون */
+        .lens-idle { border-color: rgba(255,255,255,0.06); }
+        .svg-idle-aperture { width: 50px; height: 50px; fill: #1e293b; transition: all 0.3s; }
+
+        /* 2. الجيروسكوب الكمومي أثناء التحميل ( Quantum Gyroscope ) */
+        .lens-spooling {
+            border-color: var(--cyan-spool);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.25), inset 0 0 30px rgba(0, 229, 255, 0.12);
+        }
+        .svg-gyro-master { width: 140px; height: 140px; filter: drop-shadow(0 0 8px var(--cyan-spool)); }
+        
+        .ring-outer { transform-origin: 50px 50px; animation: spinRight 6s linear infinite; }
+        .ring-inner { transform-origin: 50px 50px; animation: spinLeft 3.5s linear infinite; }
+        .gyro-core  { animation: pulseCore 0.8s ease-in-out infinite alternate; }
+
+        /* 3. فيكتور الهروب السداسي ( Hex-Eject Vector ) */
+        .lens-eject {
+            background: rgba(0, 255, 102, 0.08) !important;
+            border-color: var(--emerald-safe) !important;
+            box-shadow: 0 0 55px rgba(0, 255, 102, 0.45), inset 0 0 35px rgba(0, 255, 102, 0.2) !important;
+            transform: scale(1.08);
+        }
+        .svg-hex-eject { width: 130px; height: 130px; filter: drop-shadow(0 0 10px var(--emerald-safe)); }
+        
+        .eject-chevron { animation: thrustUp 0.4s infinite alternate cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+        /* التيرمينال السفلي */
+        .live-log-box { width: 100%; background: #000; border: 1px solid #111827; border-radius: 8px; padding: 8px 10px; font-family: 'Share Tech Mono', monospace; font-size: 10.5px; color: var(--cyan-spool); min-height: 34px; display: flex; flex-direction: column; justify-content: center; direction: ltr; text-align: left; }
+
+        /* الزرار الموحد */
+        .btn-strike { background: var(--cyan-spool); border: none; color: #000; font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 15px; height: 44px; border-radius: 12px; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 229, 255, 0.35); transition: all 0.2s ease; letter-spacing: 0.5px; }
+        .btn-strike:active { transform: scale(0.97); }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spinRight { 100% { transform: rotate(360deg); } }
+        @keyframes spinLeft  { 100% { transform: rotate(-360deg); } }
+        @keyframes pulseCore { from { r: 6px; fill: #0088ff; opacity:0.8; } to { r: 11px; fill: #00ffff; opacity:1; box-shadow: 0 0 10px #00ffff; } }
+        @keyframes thrustUp  { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div id="sysPreloader" class="sys-preloader">
+        <div class="loader-spinner"></div>
+        <div class="loader-term">SYNCING 1X-CRASH KERNEL...</div>
+    </div>
+
+    <div class="game-viewport">
+        
+        <div class="top-nav">
+            <div class="game-brand"><i class="fa-solid fa-chart-line"></i> <span>APEX CRASH OS</span></div>
+            <a href="dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="telemetry-strip">
+            <div class="telemetry-row">
+                <div>SESSION HASH: <span style="color:#00e5ff;" id="sessHash">a8f1...90e</span></div>
+                <div>ROUND: <span id="roundId">#99210</span></div>
+            </div>
+            <div class="telemetry-row" style="border-top:1px solid rgba(255,255,255,0.04); padding-top:4px;">
+                <div>TARGET ID: <span id="renderSavedID" style="color:#fff;">00000000</span></div>
+                <div>STATUS: <span id="statusTxt" style="color:#7b8ba4;">AWAITING HOOK</span></div>
+            </div>
+        </div>
+
+        <!-- 🛸 عدسة الجيروسكوب الصامتة -->
+        <div class="radar-pod-container">
+            <div id="hudLensDom" class="hud-lens lens-idle">
+                <!-- يُحقن الفيكتور -->
+            </div>
+        </div>
+
+        <div class="live-log-box" id="liveLog">
+            > TELEMETRY IDLE. PRESS START TO HOOK SERVER WAVEFORM.
+        </div>
+
+        <!-- ⚡ الزرار الموحد ⚡ -->
+        <button id="btnMaster" class="btn-strike" onclick="initiateQuantumCrashFlight()">
+            بدء
+        </button>
+
+    </div>
+
+    <script>
+        // 1. فيكتور السكون (Aperture مطفية)
+        const idleVector = `<svg class="svg-idle-aperture" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm0-13c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z"/></svg>`;
+
+        // 2. فيكتور الجيروسكوب الكمومي المهيب (3 حلقات دوارة + نواة)
+        const gyroVector = `
+            <svg class="svg-gyro-master" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="44" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="24 10 6 10" fill="none" class="ring-outer" />
+                <circle cx="50" cy="50" r="32" stroke="#0088ff" stroke-width="2.5" stroke-dasharray="30 15" fill="none" opacity="0.75" class="ring-inner" />
+                <circle cx="50" cy="50" r="8" fill="#00e5ff" class="gyro-core" />
+                <path d="M50 4v8M50 88v8M4 50h8M88 50h8" stroke="#00e5ff" stroke-width="2" opacity="0.4" />
+            </svg>
+        `;
+
+        // 3. فيكتور الانسحاب السداسي (Hex-Eject حاد جداً بلون زمردي)
+        const ejectHexVector = `
+            <svg class="svg-hex-eject" viewBox="0 0 100 100">
+                <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="rgba(0, 255, 102, 0.12)" stroke="#00ff66" stroke-width="2.5" />
+                <g class="eject-chevron">
+                    <path d="M32 58 L50 40 L68 58" fill="none" stroke="#00ff66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M32 74 L50 56 L68 74" fill="none" stroke="#00ff66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <line x1="36" y1="24" x2="64" y2="24" stroke="#00ff66" stroke-width="5" stroke-linecap="round" />
+            </svg>
+        `;
+
+        let actx = null, isFlying = false;
+
+        function beep(f) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+                o.start(); g.gain.setValueAtTime(0.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.05); setTimeout(() => o.stop(), 50);
+            } catch(e){}
+        }
+
+        window.onload = function() {
+            document.getElementById('renderSavedID').innerText = localStorage.getItem("af7_user_id") || "94812734";
+            document.getElementById('sessHash').innerText = Math.random().toString(36).substring(2, 10);
+            document.getElementById('roundId').innerText = '#' + Math.floor(10000 + Math.random() * 90000);
+            
+            document.getElementById('hudLensDom').innerHTML = idleVector;
+
+            setTimeout(() => { const p = document.getElementById('sysPreloader'); p.style.opacity = '0'; setTimeout(() => p.style.display = 'none', 300); }, 350);
+        }
+
+        // =========================================================
+        // ⚡ المولد الزمني الموزون (من 3 لـ 12.5 ثانية بـ ذكاء) ⚡
+        // =========================================================
+        function initiateQuantumCrashFlight() {
+            if(isFlying) return;
+            isFlying = true; beep(750);
+
+            const btn    = document.getElementById('btnMaster');
+            const log    = document.getElementById('liveLog');
+            const lens   = document.getElementById('hudLensDom');
+            const stat   = document.getElementById('statusTxt');
+
+            document.getElementById('sessHash').innerText = Math.random().toString(36).substring(2, 10);
+            document.getElementById('roundId').innerText = '#' + Math.floor(10000 + Math.random() * 90000);
+
+            btn.style.background = '#0b111e';
+            btn.style.color = '#7b8ba4';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...';
+
+            stat.innerText = "AIRBORNE (SYNCING)";
+            stat.style.color = "#00e5ff";
+
+            // تشغيل الجيروسكوب
+            lens.className = "hud-lens lens-spooling";
+            lens.innerHTML = gyroVector;
+
+            // 1. حساب وقت الطيران الموزون (Weighted Calculation)
+            let roll = Math.random() * 100;
+            let targetFlightMs = 0;
+
+            if(roll < 75) {
+                // 75% من الحالات: بين 3.0 و 8.0 ثواني (المتوصي به)
+                targetFlightMs = Math.floor(Math.random() * 5000) + 3000;
+            } else if(roll < 95) {
+                // 20% من الحالات: بين 8.0 و 10.5 ثواني
+                targetFlightMs = Math.floor(Math.random() * 2500) + 8000;
+            } else {
+                // 5% من الحالات: بين 10.5 و 12.5 ثانية (Extreme)
+                targetFlightMs = Math.floor(Math.random() * 2000) + 10500;
+            }
+
+            // 2. تكتكة التيرمينال أثناء الانتظار الطويل (عشان ميحسش بـ فريز)
+            let elapsed = 0;
+            let trackingInterval = setInterval(() => {
+                elapsed += 800;
+                if(elapsed < targetFlightMs) {
+                    beep(800 + Math.floor(Math.random()*200));
+                    let mockFreq = (2.40 + Math.random()*1.80).toFixed(2);
+                    log.innerText = `> STREAMING ALTITUDE... [ FREQ: ${mockFreq} GHz ]`;
+                }
+            }, 800);
+
+            // 3. انتهاء الوقت ➔ ( خبطة الانسحاب الخضراء )
+            setTimeout(() => {
+                clearInterval(trackingInterval);
+
+                lens.className = "hud-lens lens-eject";
+                lens.innerHTML = ejectHexVector;
+
+                stat.innerText = "EJECT LOCKED";
+                stat.style.color = "#00ff66";
+
+                log.innerHTML = `> SUCCESS! <b style="color:#00ff66;">[ EJECT CHEVRON ENGAGED ]</b>`;
+
+                btn.style.background = '#0066ff';
+                btn.style.color = '#fff';
+                btn.innerHTML = 'جولة أخرى';
+
+                beep(1200); setTimeout(()=>beep(1700), 80);
+                isFlying = false;
+
+            }, targetFlightMs);
+        }
+    </script>
+</body>
+</html>

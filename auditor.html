@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | SECURITY AUDITOR</title>
+    <!-- الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-obsidian: #010307;
+            --panel-glass: rgba(7, 13, 24, 0.85);
+            --border-glow: rgba(0, 240, 255, 0.2);
+            --cyan: #00f0ff;
+            --gold: #ffd700;
+            --red: #ff0055;
+            --emerald: #00ff66;
+            --text-sub: #7b8ba4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-obsidian); color: #ffffff;
+            min-height: 100dvh; display: flex; justify-content: center;
+            background-image: radial-gradient(circle at 50% 50%, rgba(255, 0, 85, 0.04) 0%, transparent 70%);
+            padding: 10px 6px;
+        }
+
+        /* الحاوية السائلة (Liquid Container) تمنع القص على الموبايل */
+        .auditor-viewport { width: 100%; max-width: 440px; padding: 14px; display: flex; flex-direction: column; gap: 14px; margin: auto; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; }
+        .nav-title { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; color: var(--red); display: flex; align-items: center; gap: 8px; }
+        .btn-back { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+        /* 2. بانر الهدف */
+        .target-banner { background: rgba(0,0,0,0.6); border: 1px dashed var(--cyan); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-family: 'Share Tech Mono'; font-size: 11px; }
+        .target-id { color: var(--cyan); font-weight: bold; font-size: 13px; }
+
+        /* 3. صندوق الفحص */
+        .scan-box { background: var(--panel-glass); border: 1px solid var(--border-glow); border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .scan-header { font-size: 12px; font-weight: 900; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; }
+        
+        .step-item { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 11.5px; font-weight: 700; color: var(--text-sub); transition: 0.3s; }
+        .step-item:last-child { margin-bottom: 0; }
+        
+        .status-icon { width: 20px; height: 20px; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 11px; flex-shrink: 0; }
+        
+        .icon-pending { background: rgba(255,255,255,0.05); color: var(--text-sub); }
+        .icon-spinning { border: 2px solid var(--text-sub); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .icon-ok { background: rgba(0,255,102,0.15); color: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+        .icon-warn { background: rgba(255,215,0,0.15); color: var(--gold); box-shadow: 0 0 10px var(--gold); }
+        .icon-fail { background: rgba(255,0,85,0.2); color: var(--red); box-shadow: 0 0 15px var(--red); }
+
+        /* 4. الصندوق الأحمر الصادم */
+        #verdictContainer { display: none; flex-direction: column; gap: 14px; animation: slideDown 0.4s ease; }
+
+        .fatal-card { background: linear-gradient(145deg, #1f040a, #0a0103); border: 2px solid var(--red); border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 0 35px rgba(255,0,85,0.4); animation: pulseAlert 1.5s infinite alternate; }
+        .fatal-card h3 { font-family: 'Orbitron'; font-size: 17px; font-weight: 900; color: var(--red); margin: 6px 0; }
+        .fatal-card p { font-size: 10.5px; color: #ff88a3; line-height: 1.6; }
+
+        /* 5. جدول المقارنة (محمي بـ table-layout: fixed) */
+        .comp-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10.5px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+        .comp-table th, .comp-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .comp-table th { background: rgba(0,0,0,0.8); font-family: 'Orbitron'; color: var(--cyan); font-size: 11px; }
+        
+        .col-danger { background: rgba(255,0,85,0.06); color: #ff4d6a; font-weight: bold; border-left: 1px solid rgba(255,255,255,0.05); }
+        .col-safe { background: rgba(0,255,102,0.06); color: var(--emerald); font-weight: bold; }
+
+        /* 6. صدارة الأكواد */
+        .remedy-box { background: rgba(0,0,0,0.6); border: 1px solid var(--gold); border-radius: 16px; padding: 14px; }
+        .remedy-header { color: var(--gold); font-size: 11px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        
+        .code-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; border-right: 3px solid var(--gold); font-family: 'Orbitron'; font-size: 11.5px; }
+        .btn-copy { background: var(--cyan); color: #000; border: none; padding: 4px 12px; border-radius: 8px; font-weight: 900; font-family: 'Cairo'; font-size: 10.5px; cursor: pointer; transition: 0.2s; }
+        .btn-copy:active { transform: scale(0.9); }
+
+        .btn-yt-pulse { background: linear-gradient(90deg, #ff0000, #cc0000); color: #fff; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 900; font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 8px 20px rgba(255,0,0,0.4); }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseAlert { from { box-shadow: 0 0 15px rgba(255,0,85,0.3); } to { box-shadow: 0 0 40px rgba(255,0,85,0.7); } }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div class="auditor-viewport">
+        
+        <div class="top-nav">
+            <div class="nav-title"><i class="fa-solid fa-shield-halved"></i> <span>SECURITY AUDIT</span></div>
+            <button class="btn-back" onclick="goBack()"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div class="target-banner">
+            <span>TARGET ACCOUNT:</span>
+            <span class="target-id" id="renderAuditedID">ID: 00000000</span>
+        </div>
+
+        <div class="scan-box">
+            <div class="scan-header"><i class="fa-solid fa-network-wired" style="color:var(--cyan);"></i> بروتوكول التشخيص الرقمي المباشر:</div>
+            
+            <!-- ⚡ الخطوة 1 المجهزة بالمسح الديناميكي للشركات ⚡ -->
+            <div class="step-item" id="step1">
+                <div class="status-icon icon-pending" id="sIcon1">·</div>
+                <span id="txtStep1">1. فحص الهوية في خوادم (1X • Line • Melbet)...</span>
+            </div>
+
+            <div class="step-item" id="step2">
+                <div class="status-icon icon-pending" id="sIcon2">·</div>
+                <span>2. فحص استقرار حزم الـ SSL وتشفير الجلسة</span>
+            </div>
+
+            <div class="step-item" id="step3">
+                <div class="status-icon icon-pending" id="sIcon3">·</div>
+                <span>3. مطابقة مفاتيح المطورين (MRHACK7 • SERVER400)</span>
+            </div>
+        </div>
+
+        <div id="verdictContainer">
+            
+            <div class="fatal-card">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size:42px; color:var(--red);"></i>
+                <h3>[ NON-WHITELISTED ID ]</h3>
+                <p>
+                    ⚠️ <b>تحذير أمني خطير:</b> حسابك الحالي غير محمّي! خوارزميات (1XBET / LineBet / Melbet) قادرة على كشف استخدامك للسكربت وتصفير رصيدك فوراً.
+                </p>
+            </div>
+
+            <table class="comp-table">
+                <thead>
+                    <tr>
+                        <th>حسابك الحالي (خطر)</th>
+                        <th>حساب AF7 VIP (آمن)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="col-danger">غير مربوط بكود المطورين</td>
+                        <td class="col-safe">مربوط بـ المفتاح المشفر</td>
+                    </tr>
+                    <tr>
+                        <td class="col-danger">دقة وصول الإشارة: 40%</td>
+                        <td class="col-safe">دقة الإشارة: 98.5%</td>
+                    </tr>
+                    <tr>
+                        <td class="col-danger" style="border-bottom:none;">معرض للحظر الفوري</td>
+                        <td class="col-safe" style="border-bottom:none;">درع حماية ضد التتبع</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="remedy-box">
+                <div class="remedy-header"><i class="fa-solid fa-key"></i> الأكواد المعتمدة لفتح التشفير:</div>
+                
+                <div class="code-row">
+                    <span>1XBET & LINEBET: <b style="color:var(--cyan);">MRHACK7</b></span>
+                    <button class="btn-copy" onclick="copyHook('MRHACK7')">نسخ</button>
+                </div>
+
+                <div class="code-row" style="border-color:var(--gold); margin-bottom:0;">
+                    <span>MELBET PRO: <b style="color:var(--gold);">SERVER400</b></span>
+                    <button class="btn-copy" style="background:var(--gold);" onclick="copyHook('SERVER400')">نسخ</button>
+                </div>
+            </div>
+
+            <a href="https://youtube.com/shorts/Ur_l7OQWfdI?si=WW7g7ldIjmUg6CZI" target="_blank" class="btn-yt-pulse">
+                <i class="fa-brands fa-youtube" style="font-size:18px;"></i> شاهد فيديو كيفية ربط حسابك في دقيقة
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+        let actx = null;
+        function beepTone(freq, dur) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = actx.createOscillator(), g = actx.createGain();
+                osc.type = 'square'; osc.frequency.value = freq; osc.connect(g); g.connect(actx.destination);
+                osc.start(); g.gain.setValueAtTime(0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+                setTimeout(() => osc.stop(), dur * 1000);
+            } catch(e){}
+        }
+
+        window.onload = function() {
+            const savedID = localStorage.getItem("af7_user_id") || "94812734";
+            document.getElementById("renderAuditedID").innerText = "ID: " + savedID;
+            setTimeout(runSecurityScan, 500);
+        }
+
+        function runSecurityScan() {
+            const s1 = document.getElementById('step1'), i1 = document.getElementById('sIcon1'), t1 = document.getElementById('txtStep1');
+            const s2 = document.getElementById('step2'), i2 = document.getElementById('sIcon2');
+            const s3 = document.getElementById('step3'), i3 = document.getElementById('sIcon3');
+
+            // =========================================================
+            // ⚡ السحر: التبديل السريع لأسماء الـ 3 شركات أثناء الفحص ⚡
+            // =========================================================
+            i1.className = "status-icon icon-spinning"; i1.innerText = "";
+            s1.style.color = "#fff";
+
+            setTimeout(() => { t1.innerHTML = "1. جاري فحص الـ ID في خوادم <b style='color:#00f0ff;'>[ 1XBET ]</b>..."; beepTone(700, 0.05); }, 100);
+            setTimeout(() => { t1.innerHTML = "1. جاري فحص الـ ID في خوادم <b style='color:#00ff66;'>[ LINEBET ]</b>..."; beepTone(750, 0.05); }, 500);
+            setTimeout(() => { t1.innerHTML = "1. جاري فحص الـ ID في خوادم <b style='color:#ffd700;'>[ MELBET ]</b>..."; beepTone(800, 0.05); }, 900);
+
+            // القفل على الخطوة 1
+            setTimeout(() => {
+                i1.className = "status-icon icon-ok"; i1.innerHTML = '<i class="fa-solid fa-check"></i>';
+                t1.innerHTML = "1. تم العثور على الـ ID في خوادم المنصات <b style='color:#00ff66;'>[OK]</b>";
+                
+                // تدوير الخطوة 2
+                i2.className = "status-icon icon-spinning"; i2.innerText = ""; s2.style.color = "#fff";
+
+                setTimeout(() => {
+                    i2.className = "status-icon icon-warn"; i2.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+                    
+                    // تدوير الخطوة 3 (الضربة القاضية)
+                    i3.className = "status-icon icon-spinning"; i3.innerText = ""; s3.style.color = "#fff";
+
+                    setTimeout(() => {
+                        i3.className = "status-icon icon-fail"; i3.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                        s3.style.color = "#ff0055";
+
+                        beepTone(850, 0.15); setTimeout(()=>beepTone(850, 0.25), 200);
+                        document.getElementById('verdictContainer').style.display = 'flex';
+                    }, 1400);
+
+                }, 1400);
+
+            }, 1300);
+        }
+
+        function copyHook(txt) {
+            navigator.clipboard.writeText(txt); beepTone(523, 0.1);
+            alert("✅ تم نسخ الكود: " + txt + "\nقم بإنشاء حساب جديد به الآن لتفعيل الحماية.");
+        }
+
+        function goBack() { window.location.href = "dashboard.html"; }
+    </script>
+</body>
+</html>

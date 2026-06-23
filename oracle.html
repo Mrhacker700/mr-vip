@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | APEX QUANTUM ORACLE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-oled: #000001;
+            --slab-bg: #060911;        /* كحلي تيتانيوم صلب فائق العمق */
+            --slab-border: rgba(255, 255, 255, 0.08);
+            --slab-highlight: rgba(255, 255, 255, 0.15);
+            
+            --blue-royal: #0066ff;
+            --cyan-trust: #00e5ff;
+            --emerald-trust: #00ea60;
+            --gold-swiss: #f5c249;
+            --red-alert: #ff2a5f;
+            --text-muted: #8395a7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-oled); color: #ffffff;
+            min-height: 100dvh; display: flex; justify-content: center; align-items: center;
+            background-image: radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.06) 0%, transparent 60%);
+            padding: 10px 6px; position: relative;
+        }
+
+        /* ستارة التحميل السريعة */
+        .sys-preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #020407; z-index: 999999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.3s ease, visibility 0.3s; }
+        .loader-spinner { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.1); border-top-color: var(--cyan-trust); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .loader-term { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+
+        .oracle-viewport { width: 100%; max-width: 420px; padding: 12px; display: flex; flex-direction: column; gap: 12px; margin: auto; z-index: 1; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slab-border); padding-bottom: 10px; }
+        .game-brand { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .game-brand i { color: var(--cyan-trust); font-size: 16px; }
+        .btn-back { background: var(--slab-bg); border: 1px solid var(--slab-border); width: 34px; height: 34px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 var(--slab-highlight); }
+
+        /* =========================================================
+           📈 شريط البورصة السحابي المباشر (THE LIVE STOCK TICKER)
+        ========================================================= */
+        .live-ticker-strip { background: #020305; border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 10px; padding: 5px 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 0 15px rgba(0,229,255,0.08); }
+        .ticker-badge { background: var(--cyan-trust); color: #000; font-family: 'Orbitron'; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; }
+        .ticker-stream { flex: 1; font-family: 'Share Tech Mono'; font-size: 11px; color: #ccffff; display: flex; gap: 20px; }
+
+        /* 2. قمرة القيادة المركزية لضغط الكازينو */
+        .master-surplus-console { background: linear-gradient(145deg, #091222, #04070d); border: 1px solid rgba(0, 234, 96, 0.35); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.15); }
+        .surplus-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; color: var(--text-muted); }
+        .surplus-top b { color: #fff; font-family: 'Orbitron'; }
+        
+        .pressure-gauge-container { background: #010204; border: 1px solid rgba(0, 234, 96, 0.2); border-radius: 14px; padding: 12px; display: flex; justify-content: space-around; align-items: center; }
+        .gauge-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .gauge-col span { font-size: 9px; color: var(--text-muted); font-weight: 700; }
+        .gauge-col b { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; }
+
+        /* 3. شبكة الألعاب الستة (Liquid minmax Grid) */
+        .section-title { font-size: 10.5px; font-weight: 900; color: var(--text-muted); margin: 2px 0 0 0; display: flex; align-items: center; gap: 6px; text-transform: uppercase; }
+        .heat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+        .heat-card {
+            background: var(--slab-bg); border: 1px solid var(--slab-border);
+            border-radius: 16px; padding: 14px 10px; display: flex; flex-direction: column; gap: 10px;
+            cursor: pointer; transition: all 0.25s ease; box-shadow: 0 6px 15px rgba(0,0,0,0.5), inset 0 1px 0 var(--slab-highlight);
+            position: relative; overflow: hidden;
+        }
+        .heat-card:active { transform: scale(0.96); background: #0b111e; }
+
+        .card-top { display: flex; justify-content: space-between; align-items: center; font-family: 'Orbitron'; font-size: 11px; font-weight: bold; color: #fff; }
+        .card-top i { font-size: 15px; }
+
+        /* ⚡ بادج الـ RTP الديناميكي ⚡ */
+        .rtp-pill { display: flex; align-items: baseline; gap: 3px; font-family: 'Orbitron'; font-size: 13px; font-weight: 900; padding: 2px 8px; border-radius: 8px; transition: all 0.3s ease; direction: ltr; }
+        .rtp-pill small { font-size: 9px; font-family: 'Cairo'; }
+
+        .temp-hot  { background: rgba(0, 234, 96, 0.15); color: var(--emerald-trust); border: 1px solid var(--emerald-trust); box-shadow: 0 0 15px rgba(0,234,96,0.25); }
+        .temp-warm { background: rgba(245, 194, 73, 0.15); color: var(--gold-swiss); border: 1px solid var(--gold-swiss); }
+        .temp-cold { background: rgba(255, 42, 95, 0.15); color: var(--red-alert); border: 1px solid var(--red-alert); opacity: 0.75; }
+
+        /* شريط اللاعبين داخل الكارت */
+        .card-mid { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: var(--text-muted); font-family: 'Share Tech Mono'; background: #020305; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.03); }
+        .card-mid b { color: #fff; font-family: 'Orbitron'; }
+
+        .card-bot { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 800; }
+        .status-txt { font-family: 'Cairo'; font-weight: 900; }
+
+        /* =========================================================
+           🏛️ النافذة البنكية المنزلقة (SWISS BOTTOM SHEET V15.0)
+        ========================================================= */
+        .bottom-sheet-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .bottom-sheet { position: fixed; bottom: -100%; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #060911; border-top: 1px solid var(--cyan-trust); border-radius: 28px 28px 0 0; padding: 24px 20px 35px 20px; z-index: 101; box-shadow: 0 -10px 60px rgba(0, 229, 255, 0.25); transition: bottom 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; gap: 14px; }
+        .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.25); border-radius: 2px; margin: -10px auto 6px auto; }
+        
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; font-family: 'Orbitron'; font-size: 16px; font-weight: 900; color: #fff; }
+        .sheet-header i { color: var(--cyan-trust); font-size: 18px; }
+
+        .sheet-info-box { background: #020305; border: 1px solid var(--slab-border); border-radius: 16px; padding: 14px; font-size: 11px; color: #cbd5e1; line-height: 1.6; font-weight: 600; display: flex; flex-direction: column; gap: 8px; }
+        .sheet-info-box b { color: var(--cyan-trust); font-family: 'Orbitron'; }
+
+        /* ⚡ زرار التوجيه */
+        .btn-dispatch { background: var(--emerald-trust); border: none; color: #000; font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 15px; height: 46px; border-radius: 12px; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 6px 22px rgba(0, 234, 96, 0.4); transition: 0.2s; letter-spacing: 0.5px; margin-top: 4px; }
+        .btn-dispatch:active { transform: scale(0.97); }
+
+        .warning-slab { background: var(--slab-bg); border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px; font-size: 9.5px; color: #a2b4cc; line-height: 1.5; display: flex; gap: 8px; align-items: center; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes pulseGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .live-pulse { animation: pulseGlow 1s infinite alternate; }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div id="sysPreloader" class="sys-preloader">
+        <div class="loader-spinner"></div>
+        <div class="loader-term">ALLOCATING QUANTUM ORACLE...</div>
+    </div>
+
+    <div class="oracle-viewport">
+        
+        <div class="top-nav">
+            <div class="game-brand"><i class="fa-solid fa-radar"></i> <span>Live analysis af7</span></div>
+            <a href="dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="live-ticker-strip">
+            <span class="ticker-badge">STREAM</span>
+            <marquee scrollamount="4" style="flex:1; font-family:'Share Tech Mono'; font-size:11.5px; color:#00e5ff;">
+                [SURPLUS_POOL: +$1,420,500] • [ACTIVE_NODES: 8,420] • [DUMP_TARGET: MIDDLE_EAST_ROOT] • [CLUSTER: FRANKFURT_VIP]
+            </marquee>
+        </div>
+
+        <div class="master-surplus-console">
+            <div class="surplus-top">
+                <div>CLUSTER POOL: <b style="color:var(--emerald-trust);">OVERFLOW (فائض سيولة)</b></div>
+                <div class="live-pulse" style="color:var(--emerald-trust);">● DUMPING</div>
+            </div>
+            
+            <div class="pressure-gauge-container">
+                <div class="gauge-col"><span>HOUSE PRESSURE</span><b id="masterPressure" style="color:var(--emerald-trust);">94.2%</b></div>
+                <div style="width:1px; height:24px; background:rgba(255,255,255,0.08);"></div>
+                <div class="gauge-col"><span>INJECTED RTP</span><b style="color:#00e5ff;">88.4%</b></div>
+                <div style="width:1px; height:24px; background:rgba(255,255,255,0.08);"></div>
+                <div class="gauge-col"><span>NEXT RE-SEED</span><b id="seedClock" style="color:var(--gold-swiss);">02:45</b></div>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-fire-flame-curved" style="color:var(--cyan-trust);"></i> مصفوفة العقد الحرارية المباشرة (Live Nodes):</div>
+
+        <div class="heat-grid">
+            
+            <div class="heat-card" onclick="openDispatchSheet('mines', '1X-MINES MATRIX', 'mines.html', '#00ea60')">
+                <div class="card-top"><span><i class="fa-solid fa-gem" style="color:var(--cyan-trust);"></i> 1X-MINES</span><div class="rtp-pill temp-hot" id="rtp_mines">96.4% <small id="arr_mines">▲</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_mines">1,420</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: LOW</span><span class="status-txt" style="color:var(--emerald-trust);">🟢 تفريغ فائض</span></div>
+            </div>
+
+            <div class="heat-card" onclick="openDispatchSheet('dragon', 'DRAGON GOLD', 'dragon.html', '#00ea60')">
+                <div class="card-top"><span><i class="fa-solid fa-dragon" style="color:var(--gold-swiss);"></i> DRAGON GOLD</span><div class="rtp-pill temp-hot" id="rtp_dragon">94.1% <small id="arr_dragon">▲</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_dragon">890</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: MED</span><span class="status-txt" style="color:var(--emerald-trust);">🟢 تفريغ فائض</span></div>
+            </div>
+
+            <div class="heat-card" onclick="openDispatchSheet('crystal', 'CRYSTAL SLOTS', 'vpn_slots.html', '#00ea60')">
+                <div class="card-top"><span><i class="fa-solid fa-slot-machine" style="color:#0066ff;"></i> CRYSTAL SLOTS</span><div class="rtp-pill temp-hot" id="rtp_crystal">91.2% <small id="arr_crystal">▲</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_crystal">2,150</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: HIGH</span><span class="status-txt" style="color:var(--emerald-trust);">🟢 تفريغ فائض</span></div>
+            </div>
+
+            <div class="heat-card" onclick="openDispatchSheet('apple', 'APPLE FORTUNE', 'apple.html', '#f5c249')">
+                <div class="card-top"><span><i class="fa-solid fa-apple-whole" style="color:var(--emerald-trust);"></i> APPLE FORTUNE</span><div class="rtp-pill temp-warm" id="rtp_apple">81.5% <small id="arr_apple">▼</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_apple">1,120</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: MED</span><span class="status-txt" style="color:var(--gold-swiss);">🟡 مستقر</span></div>
+            </div>
+
+            <div class="heat-card" onclick="openDispatchSheet('west', 'WILD WEST VAULTS', 'wild_west.html', '#f5c249')">
+                <div class="card-top"><span><i class="fa-solid fa-hat-cowboy" style="color:#ffaa00;"></i> WILD WEST</span><div class="rtp-pill temp-warm" id="rtp_west">77.4% <small id="arr_west">▼</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_west">640</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: HIGH</span><span class="status-txt" style="color:var(--gold-swiss);">🟡 مستقر</span></div>
+            </div>
+
+            <div class="heat-card" style="border-color:rgba(255, 42, 95, 0.25);" onclick="openDispatchSheet('crash', 'CRASH PREDICTOR', 'crash.html', '#ff2a5f')">
+                <div class="card-top"><span><i class="fa-solid fa-chart-line" style="color:#b700ff;"></i> CRASH VECTOR</span><div class="rtp-pill temp-cold" id="rtp_crash">41.2% <small id="arr_crash">▼</small></div></div>
+                <div class="card-mid"><span>LIVE PLAYERS:</span><b id="p_crash">3,420</b></div>
+                <div class="card-bot"><span style="color:var(--text-muted);">VOLATILITY: EXTREME</span><span class="status-txt" style="color:var(--red-alert);">🔴 استنزاف رصيد</span></div>
+            </div>
+
+        </div>
+
+        <div class="warning-slab">
+            <i class="fa-solid fa-circle-info" style="color:var(--cyan-trust); font-size:16px;"></i>
+            <div>⚠️ <b>توجيه الأوراكل:</b> الألعاب ذات الحالة (🟢 تفريغ فائض) مبرمجة حالياً لـ إعطاء Big Win. الخريطة تتحدث آلياً.</div>
+        </div>
+
+    </div>
+
+    <div class="bottom-sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+    <div class="bottom-sheet" id="actionSheet">
+        <div class="sheet-handle"></div>
+        
+        <div class="sheet-header">
+            <span id="sheetTitle">1X-MINES PROTOCOL</span>
+            <span id="sheetTempRender" style="font-family:'Orbitron'; font-size:18px;">96.4%</span>
+        </div>
+
+        <div class="sheet-info-box">
+            <div><i class="fa-solid fa-microchip" style="color:var(--cyan-trust);"></i> <b>التشخيص المباشر:</b> <span id="sheetDiag" style="color:#fff;">معدل تفريغ الفائض في هذه العقدة مستقر.</span></div>
+            <div><i class="fa-solid fa-user-shield" style="color:var(--emerald-trust);"></i> <b>حالة الحماية:</b> <span style="color:var(--emerald-trust);">WHITELISTED_NODE (آمن 100%)</span></div>
+            <div style="color:#a2b4cc; font-size:10px; border-top:1px solid rgba(255,255,255,0.05); padding-top:8px; margin-top:2px;">
+                * نصيحة مبرمج السيرفر: ادخل بـ رهان ثابت، واخرج فوراً بعد تحقيق الهدف.
+            </div>
+        </div>
+
+        <button class="btn-dispatch" id="btnDispatch">
+            ⚡ حقن الإشارة والانتقال للعبة
+        </button>
+    </div>
+
+    <script>
+        let actx = null, seedSeconds = 165;
+
+        // قاعدة بيانات الـ 6 ألعاب لـ الرقص المالي
+        const NODES = {
+            mines:   { base: 96.4, min: 95.0, max: 98.2, dom: 'rtp_mines',   arr: 'arr_mines',   pDom: 'p_mines',   pCount: 1420, diag: "حوض الألغام ممتلئ بالخسائر الآسيوية. السيرفر يفرغ الأموال الآن." },
+            dragon:  { base: 94.1, min: 92.5, max: 96.0, dom: 'rtp_dragon',  arr: 'arr_dragon',  pDom: 'p_dragon',  pCount: 890,  diag: "بوابات الذهب مبرمجة حالياً لعدم إظهار تنانين في أول 3 مستويات." },
+            crystal: { base: 91.2, min: 89.0, max: 93.5, dom: 'rtp_crystal', arr: 'arr_crystal', pDom: 'p_crystal', pCount: 2150, diag: "خوارزمية البكرات تم كسرها عبر نفق الـ VPN. جاهزة للحقن." },
+            apple:   { base: 81.5, min: 79.0, max: 84.0, dom: 'rtp_apple',   arr: 'arr_apple',   pDom: 'p_apple',   pCount: 1120, diag: "عقدة التفاح في وضع التوازن. ينصح بالخروج عند الدرجة الرابعة." },
+            west:    { base: 77.4, min: 75.0, max: 80.0, dom: 'rtp_west',    arr: 'arr_west',    pDom: 'p_west',    pCount: 640,  diag: "خزائن البنك تعطي إشارات آمنة بنسبة 80%. لا تطمع." },
+            crash:   { base: 41.2, min: 38.0, max: 44.5, dom: 'rtp_crash',   arr: 'arr_crash',   pDom: 'p_crash',   pCount: 3420, diag: "⚠️ السيرفر يتعمد تفجير الطيارة مبكراً لجمع أموال. ممنوع الدخول." }
+        };
+
+        function beep(f) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+                o.start(); g.gain.setValueAtTime(0.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.05); setTimeout(() => o.stop(), 50);
+            } catch(e){}
+        }
+
+        window.onload = function() {
+            setTimeout(() => { const p = document.getElementById('sysPreloader'); p.style.opacity = '0'; setTimeout(() => p.style.display = 'none', 300); }, 350);
+            
+            // 1. ساعة السيرفر
+            setInterval(() => {
+                seedSeconds--; let m = Math.floor(seedSeconds / 60), s = seedSeconds % 60;
+                document.getElementById('seedClock').innerText = (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+                if(seedSeconds <= 0) window.location.reload();
+            }, 1000);
+
+            // =========================================================
+            // ⚡ 2. محرك الرقص المالي (كل ثانيتين كروت الشاشة بتتغير) ⚡
+            // =========================================================
+            setInterval(() => {
+                Object.keys(NODES).forEach(k => {
+                    let n = NODES[k];
+                    let oldVal = parseFloat(document.getElementById(n.dom).innerText);
+                    let newVal = (n.min + (Math.random() * (n.max - n.min))).toFixed(1);
+                    let diff   = parseFloat(newVal) - oldVal;
+
+                    let rDom = document.getElementById(n.dom);
+                    let aDom = document.getElementById(n.arr);
+                    let pDom = document.getElementById(n.pDom);
+
+                    if(rDom && aDom) {
+                        rDom.childNodes[0].nodeValue = newVal + "% ";
+                        if(diff >= 0) {
+                            aDom.innerText = "▲"; aDom.style.color = (k==='crash')?"#ff2a5f":"#00ea60";
+                        } else {
+                            aDom.innerText = "▼"; aDom.style.color = (k==='crash')?"#ff2a5f":"#f5c249";
+                        }
+                    }
+
+                    // تذبذب اللاعبين
+                    n.pCount += Math.floor(Math.random()*15) - 7;
+                    if(pDom) pDom.innerText = n.pCount.toLocaleString();
+                });
+
+                // تذبذب الضغط الكلي
+                let pGauge = (93.5 + Math.random()*1.8).toFixed(1);
+                document.getElementById('masterPressure').innerText = pGauge + "%";
+            }, 2000);
+        }
+
+        // ⚡ فتح الـ Bottom Sheet وحقن الداتا الحية جواه ⚡
+        function openDispatchSheet(nodeKey, titleLabel, targetUrl, colorHex) {
+            beep(800);
+            let n = NODES[nodeKey];
+            let currentRtpLive = document.getElementById(n.dom).innerText;
+
+            document.getElementById('sheetTitle').innerText = titleLabel;
+            document.getElementById('sheetTempRender').innerText = currentRtpLive;
+            document.getElementById('sheetTempRender').style.color = colorHex;
+            document.getElementById('sheetDiag').innerText = n.diag;
+
+            const btn = document.getElementById('btnDispatch');
+            btn.style.background = colorHex;
+            btn.style.color = (colorHex === '#ff2a5f') ? '#fff' : '#000';
+            btn.innerHTML = `⚡ فتح [ ${titleLabel} ] وحقن الإشارة`;
+            
+            btn.onclick = () => { beep(1200); window.location.href = targetUrl; };
+
+            document.getElementById('sheetOverlay').style.visibility = 'visible';
+            document.getElementById('sheetOverlay').style.opacity = '1';
+            document.getElementById('actionSheet').style.bottom = '0px';
+        }
+
+        function closeSheet() {
+            beep(500);
+            document.getElementById('sheetOverlay').style.opacity = '0';
+            document.getElementById('actionSheet').style.bottom = '-100%';
+            setTimeout(() => document.getElementById('sheetOverlay').style.visibility = 'hidden', 300);
+        }
+    </script>
+</body>
+</html>

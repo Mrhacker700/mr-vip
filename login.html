@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | SECURE GATEWAY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-oled: #000001;
+            --slab-bg: #070b12;        
+            --slab-border: rgba(255, 255, 255, 0.08);
+            --slab-highlight: rgba(255, 255, 255, 0.15);
+            
+            --blue-royal: #0066ff;
+            --cyan-trust: #00e5ff;
+            --emerald-trust: #00ea60;
+            --red-alert: #ff2a5f;
+            --text-muted: #8395a7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-oled);
+            color: #ffffff;
+            min-height: 100dvh; 
+            display: flex; justify-content: center; align-items: center; padding: 16px;
+            position: relative; overflow: hidden;
+        }
+
+        /* =========================================================
+           🌌 1. صاولة العبور السينمائية الرايقة (THE APEX CINEMATIC GATE) 🌌
+        ========================================================= */
+        .apex-cinema-gate {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000002; z-index: 999999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px;
+            transition: opacity 0.5s cubic-bezier(0.645, 0.045, 0.355, 1), transform 0.5s cubic-bezier(0.645, 0.045, 0.355, 1), visibility 0.5s;
+            will-change: transform, opacity;
+        }
+
+        /* تأثير الليزر الممسوح على الشاشة الخلفية */
+        .laser-scanner-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--blue-royal), var(--cyan-trust), transparent);
+            animation: laserScan 2s infinite ease-in-out;
+            opacity: 0.35;
+        }
+
+        /* اللوجو المغبّش الذكي */
+        .cinema-logo {
+            font-family: 'Orbitron', sans-serif; font-size: 38px; font-weight: 900; color: #ffffff;
+            letter-spacing: 3px; text-shadow: 0 0 40px rgba(0, 102, 255, 0.6);
+            animation: blurToFocus 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .cinema-terminal-box {
+            font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-muted);
+            letter-spacing: 1px; min-height: 16px; height: 16px;
+            border-right: 2px solid var(--cyan-trust); padding-right: 6px;
+            animation: blinkCursor 0.6s infinite alternate;
+        }
+
+        /* خلفية المشاية اللانهائية المستمرة وراء الكارت */
+        .cyber-universe-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.6s ease; }
+        .plasma-orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.18; }
+        .orb-blue { width: 75vw; height: 75vw; top: -15vw; left: -15vw; background: var(--blue-royal); animation: floatBlue 18s infinite alternate ease-in-out; }
+        .orb-cyan { width: 85vw; height: 85vw; bottom: -20vw; right: -15vw; background: var(--cyan-trust); animation: floatCyan 22s infinite alternate ease-in-out; }
+        .infinite-perspective-grid { position: absolute; bottom: 0; left: -50%; width: 200%; height: 55vh; background-image: linear-gradient(to right, rgba(0, 229, 255, 0.08) 1px, transparent 1px), linear-gradient(to top, rgba(0, 102, 255, 0.1) 1px, transparent 1px); background-size: 35px 35px; transform: perspective(500px) rotateX(76deg); transform-origin: bottom center; animation: treadmillMove 3s infinite linear; mask-image: linear-gradient(to top, rgba(0,0,0,1) 5%, rgba(0,0,0,0) 80%); -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 5%, rgba(0,0,0,0) 80%); }
+
+        /* حاوية الدخول المصفحة */
+        .gateway-wrapper { width: 100%; max-width: 410px; z-index: 1; position: relative; opacity: 0; transform: translateY(20px); transition: opacity 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        .login-card {
+            background: var(--slab-bg); border: 1px solid var(--slab-border); border-radius: 24px; padding: 38px 26px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.95), inset 0 1px 0 var(--slab-highlight); text-align: center; position: relative;
+        }
+
+        .toast-err { position: absolute; top: -45px; left: 50%; transform: translateX(-50%); background: #120407; border: 1px solid var(--red-alert); color: var(--red-alert); font-size: 11.5px; font-weight: 800; padding: 8px 18px; border-radius: 10px; box-shadow: 0 5px 20px rgba(255, 42, 95, 0.4); display: none; width: 90%; z-index: 10; }
+
+        .brand-box { margin-bottom: 28px; }
+        .sys-ver { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--blue-royal); letter-spacing: 3px; display: block; margin-bottom: 4px; }
+        .brand-box h1 { font-family: 'Orbitron', sans-serif; font-size: 34px; font-weight: 900; color: #fff; letter-spacing: 1px; line-height: 1; }
+        
+        .operator-indicators { display: flex; justify-content: center; gap: 8px; margin-top: 8px; font-family: 'Orbitron'; font-size: 9px; color: var(--text-muted); font-weight: 700; }
+        .operator-indicators span { background: rgba(255,255,255,0.04); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+
+        .input-wrapper { text-align: right; margin-bottom: 16px; }
+        .input-label { display: block; font-size: 11px; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; padding-right: 4px; }
+        
+        .input-box { background: #020305; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 4px 16px; display: flex; align-items: center; transition: all 0.2s ease; }
+        .input-box:focus-within { border-color: var(--blue-royal); box-shadow: 0 0 15px rgba(0, 102, 255, 0.25); }
+        .input-box i { color: var(--text-muted); font-size: 15px; margin-left: 12px; width: 20px; text-align: center; }
+        .input-box:focus-within i { color: var(--cyan-trust); }
+        .input-box input { flex: 1; background: transparent; border: none; color: #fff; padding: 12px 0; font-size: 13px; outline: none; font-weight: 600; font-family: 'Orbitron', 'Cairo'; direction: ltr; text-align: right; }
+
+        .btn-auth { width: 100%; background: var(--blue-royal); border: 1px solid rgba(255,255,255,0.15); height: 46px; border-radius: 12px; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 102, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.2); transition: all 0.2s ease; margin-top: 10px; letter-spacing: 0.5px; }
+        .btn-auth:active { transform: scale(0.97); background: #0052cc; }
+
+        .security-footer { margin-top: 22px; font-family: 'Share Tech Mono'; font-size: 10px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+        /* الرسوم الحركية الخاصة بالبوابة السينمائية */
+        @keyframes laserScan { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+        @keyframes blurToFocus { 0% { filter: blur(12px); letter-spacing: 12px; opacity: 0; } 100% { filter: blur(0px); letter-spacing: 3px; opacity: 1; } }
+        @keyframes blinkCursor { from { border-right-color: transparent; } to { border-right-color: var(--cyan-trust); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+        .shaking { animation: shake 0.35s ease; }
+        @keyframes treadmillMove { 0% { background-position: 0px 0px; } 100% { background-position: 0px 35px; } }
+        @keyframes floatBlue { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(15vw, 10vh, 0); } }
+        @keyframes floatCyan { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-18vw, -12vh, 0); } }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div id="apexCinemaGate" class="apex-cinema-gate">
+        <div class="laser-scanner-line"></div>
+        <div class="cinema-logo">AF7_SCRIPT</div>
+        <div class="cinema-terminal-box" id="cinemaTerm">BOOTING SECURE CLUSTER...</div>
+    </div>
+
+    <div class="cyber-universe-bg" id="cyberBg">
+        <div class="plasma-orb orb-blue"></div>
+        <div class="plasma-orb orb-cyan"></div>
+        <div class="infinite-perspective-grid"></div>
+    </div>
+
+    <div class="gateway-wrapper" id="gatewayWrapper">
+        <div class="login-card" id="cardElement">
+            
+            <div class="toast-err" id="toastBox">⚠️ AUTHENTICATION FAILED</div>
+
+            <div class="brand-box">
+                <span class="sys-ver">// APEX PROTOCOL V15.0</span>
+                <h1>AF7_SCRIPT</h1>
+                <div class="operator-indicators">
+                    <span>1XBET</span>
+                    <span>LINEBET</span>
+                    <span>MELBET</span>
+                </div>
+            </div>
+
+            <div class="input-wrapper">
+                <span class="input-label">معرف اللاعب (Player ID)</span>
+                <div class="input-box">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <input type="text" id="pId" placeholder="مثال: 94812734" autocomplete="off" onkeypress="handleKey(event)">
+                </div>
+            </div>
+
+            <div class="input-wrapper">
+                <span class="input-label">مفتاح الوصول</span>
+                <div class="input-box">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" id="pKey" placeholder="••••••••••••••••" autocomplete="off" onkeypress="handleKey(event)">
+                </div>
+            </div>
+
+            <button class="btn-auth" onclick="verifyCredential()">
+                <i class="fa-solid fa-lock"></i> تأكيد الدخول
+            </button>
+
+            <div class="security-footer">
+                <i class="fa-solid fa-shield-check" style="color:var(--emerald-trust);"></i> END-TO-END ENCRYPTED CLUSTER
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const OFFICIAL_PASSWORD = "mr_hacker7.com";
+        let actx = null;
+
+        function playIntroBeep(f, d) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+                o.start(); g.gain.setValueAtTime(0.03, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+                setTimeout(() => o.stop(), d * 1000);
+            } catch(e){}
+        }
+
+        // ⚡ خوارزمية تشغيل البوابة السينمائية ⚡
+        window.onload = function() {
+            const gate = document.getElementById('apexCinemaGate');
+            const term = document.getElementById('cinemaTerm');
+            const bg = document.getElementById('cyberBg');
+            const wrapper = document.getElementById('gatewayWrapper');
+
+            // تسلسل نصوص التيرمينال الافتتاحي
+            setTimeout(() => { term.innerText = "ALLOCATING QUANTUM KEY..."; playIntroBeep(600, 0.04); }, 450);
+            setTimeout(() => { term.innerText = "ACCESS GRANTED. DECRYPTING..."; playIntroBeep(880, 0.06); }, 1000);
+
+            // سحب النفق والذوبان بعد 1.6 ثانية بالضبط
+            setTimeout(() => {
+                // تأثير تلاشي البوابة وتكبيرها لورا
+                gate.style.opacity = '0';
+                gate.style.transform = 'scale(1.08)';
+                
+                // إظهار الخلفية الحية وكارت الدخول بنعومة
+                bg.style.opacity = '1';
+                wrapper.style.opacity = '1';
+                wrapper.style.transform = 'translateY(0px)';
+                
+                setTimeout(() => { gate.style.display = 'none'; }, 500);
+            }, 1600);
+        }
+
+        function handleKey(e) { if (e.key === 'Enter' || e.keyCode === 13) verifyCredential(); }
+
+        function verifyCredential() {
+            const idInput = document.getElementById('pId').value.trim();
+            const keyInput = document.getElementById('pKey').value.trim();
+            const card = document.getElementById('cardElement');
+
+            if(!idInput || !keyInput) { showToast("⚠️ يرجى تعبئة كافة الحقول أولاً"); return; }
+
+            if(keyInput !== OFFICIAL_PASSWORD) {
+                showToast("🚫 مفتاح الوصول غير صحيح أو منتهي الصلاحية");
+                card.classList.add('shaking'); setTimeout(() => card.classList.remove('shaking'), 350); return;
+            }
+
+            localStorage.setItem("af7_user_id", idInput);
+            localStorage.setItem("af7_logged_in", "true");
+
+            document.body.style.opacity = "0"; document.body.style.transition = "opacity 0.35s ease";
+            setTimeout(() => { window.location.href = "dashboard.html"; }, 350);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox'); toast.innerText = msg;
+            toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 2200);
+        }
+    </script>
+</body>
+</html>

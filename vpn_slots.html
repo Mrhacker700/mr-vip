@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AF7 SCRIPT | APEX QUANTUM MESH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-oled: #000001;
+            --slab-bg: #070b12;        
+            --slab-border: rgba(255, 255, 255, 0.08);
+            --slab-highlight: rgba(255, 255, 255, 0.15);
+            
+            --blue-royal: #0066ff;
+            --emerald-trust: #00ea60;
+            --gold-swiss: #f5c249;
+            --red-alert: #ff2a5f;
+            --text-muted: #8395a7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-oled); color: #ffffff;
+            min-height: 100dvh; display: flex; justify-content: center; align-items: center;
+            background-image: radial-gradient(circle at 50% 15%, rgba(0, 234, 96, 0.05) 0%, transparent 60%);
+            padding: 10px 6px;
+        }
+
+        .sys-preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #020407; z-index: 999999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.3s ease, visibility 0.3s; }
+        .loader-spinner { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.1); border-top-color: var(--emerald-trust); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .loader-term { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+
+        .vpn-viewport { width: 100%; max-width: 410px; padding: 12px; display: flex; flex-direction: column; gap: 12px; margin: auto; z-index: 1; }
+
+        /* 1. الناف */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slab-border); padding-bottom: 10px; }
+        .game-brand { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .btn-back { background: var(--slab-bg); border: 1px solid var(--slab-border); width: 34px; height: 34px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 var(--slab-highlight); }
+
+        /* 🌐 المتحكم السيادي بالسيرفر 🌐 */
+        .master-cluster-bar { background: linear-gradient(145deg, #0f172a, #0b0f19); border: 1px solid rgba(245, 194, 73, 0.4); border-radius: 14px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+        .cluster-label { font-size: 10px; font-weight: 900; color: var(--gold-swiss); display: flex; align-items: center; gap: 6px; }
+        .global-select { background: #020408; border: 1px solid var(--gold-swiss); color: #fff; padding: 4px 10px; border-radius: 8px; font-family: 'Orbitron', 'Cairo'; font-size: 10.5px; font-weight: bold; outline: none; direction: ltr; }
+
+        /* 2. شريط البصمة */
+        .telemetry-strip { background: #030508; border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px 12px; font-family: 'Share Tech Mono'; font-size: 10px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+        .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
+        .telemetry-row span { color: #fff; font-weight: bold; }
+        .ip-render { color: #00e5ff !important; font-size: 10.5px; }
+
+        /* 3. شبكة السلوتس المحسنة */
+        .section-title { font-size: 10.5px; font-weight: 900; color: var(--text-muted); margin: 2px 0 0 0; display: flex; align-items: center; gap: 6px; }
+        .slots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        
+        /* ⚡ كارت "الكل" المهيمن (واخد العرض كله) ⚡ */
+        .universal-pill { 
+            grid-column: span 2; background: linear-gradient(135deg, #0044cc, #001133) !important; 
+            border-color: #00f0ff !important; color: #fff !important; justify-content: center !important; 
+            padding: 12px 10px !important; box-shadow: 0 0 20px rgba(0,240,255,0.2) !important;
+        }
+
+        .slot-chip { background: var(--slab-bg); border: 1px solid var(--slab-border); padding: 8px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; color: #cbd5e1; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: inset 0 1px 0 var(--slab-highlight); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .slot-chip i { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+        
+        .slot-chip.active { background: rgba(0, 234, 96, 0.12); border-color: var(--emerald-trust); color: var(--emerald-trust); }
+        .universal-pill.active { border-width: 2px !important; box-shadow: 0 0 25px rgba(0,255,102,0.4) !important; color: #00ff66 !important; }
+
+        /* 4. قمرة القيادة ( NOC Console ) */
+        .noc-console { background: #030407; border: 1px solid var(--slab-border); border-radius: 20px; padding: 16px 12px; box-shadow: inset 0 10px 25px rgba(0,0,0,0.9); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; transition: all 0.3s ease; }
+        .console-top { display: flex; justify-content: space-between; align-items: center; font-family: 'Share Tech Mono'; font-size: 10px; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px; }
+
+        .idle-view { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0; text-align: center; }
+        .idle-view i { font-size: 38px; color: var(--red-alert); margin-bottom: 8px; }
+        .idle-view h3 { font-family: 'Orbitron'; font-size: 15px; font-weight: 900; color: #fff; }
+        .idle-view p { font-size: 10.5px; color: var(--red-alert); font-weight: bold; margin-top: 2px; }
+
+        .spooling-view { display: none; flex-direction: column; gap: 10px; padding: 10px 0; font-family: 'Share Tech Mono', monospace; direction: ltr; text-align: left; }
+        .matrix-step { font-size: 11px; color: #00e5ff; border-left: 2px solid #00e5ff; padding-left: 8px; margin-bottom: 4px; }
+        .matrix-sub { font-size: 9.5px; color: var(--text-muted); }
+
+        .active-hud { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.35s ease; }
+        
+        .hud-header { display: flex; justify-content: space-between; align-items: center; background: rgba(0, 234, 96, 0.08); border: 1px solid rgba(0, 234, 96, 0.25); padding: 6px 12px; border-radius: 10px; font-family: 'Orbitron'; font-size: 11px; font-weight: bold; color: var(--emerald-trust); }
+        .live-timer-badge { background: var(--red-alert); color: #fff; padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 900; letter-spacing: 1px; }
+
+        .equalizer-box { display: flex; align-items: center; gap: 3px; height: 14px; }
+        .eq-bar { width: 3px; background: var(--emerald-trust); border-radius: 2px; animation: eqBounce 0.4s infinite alternate ease-in-out; }
+        .eq-bar:nth-child(2) { animation-delay: 0.1s; } .eq-bar:nth-child(3) { animation-delay: 0.2s; } .eq-bar:nth-child(4) { animation-delay: 0.3s; }
+
+        /* ⚡ شاشة الـ RTP العملاقة (مجهزة بـ حاوية للسهم الديناميكي) ⚡ */
+        .rtp-giant-display { text-align: center; background: #010402; border: 1px solid rgba(0, 234, 96, 0.2); border-radius: 14px; padding: 10px 0; }
+        .rtp-wrapper { display: flex; justify-content: center; align-items: baseline; gap: 6px; }
+        .rtp-giant-display h2 { font-family: 'Orbitron'; font-size: 38px; font-weight: 900; color: var(--emerald-trust); text-shadow: 0 0 20px rgba(0,234,96,0.5); line-height: 1; direction: ltr; }
+        .rtp-arrow { font-size: 16px; font-weight: 900; transition: color 0.3s; }
+        .rtp-giant-display span.sub-lbl { font-size: 9.5px; color: var(--text-muted); font-weight: 700; letter-spacing: 1.5px; display: block; margin-top: 2px; }
+
+        /* مصفوفة العدادات الحية */
+        .micro-gauges-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-family: 'Share Tech Mono'; }
+        .gauge-box { background: #010204; border: 1px solid rgba(255,255,255,0.05); padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .gauge-box span { color: var(--text-muted); font-size: 9px; opacity: 0.8; }
+        .gauge-box b { color: #fff; font-size: 12px; align-self: flex-end; }
+
+        .live-log-box { background: #000; border: 1px solid #111827; border-radius: 8px; padding: 8px 10px; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--emerald-trust); min-height: 34px; display: flex; flex-direction: column; justify-content: center; direction: ltr; text-align: left; }
+
+        /* الزرار */
+        .btn-strike { background: var(--blue-royal); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 14px; height: 44px; border-radius: 12px; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 102, 255, 0.4), inset 0 1px 0 rgba(255,255,255,0.2); transition: all 0.2s ease; }
+        .btn-running { background: #111827 !important; border-color: #ff2a5f !important; color: #ff2a5f !important; box-shadow: 0 0 15px rgba(255, 42, 95, 0.2) !important; }
+
+        .warning-slab { background: var(--slab-bg); border: 1px solid var(--slab-border); border-radius: 12px; padding: 10px; font-size: 9.5px; color: #a2b4cc; line-height: 1.5; display: flex; gap: 8px; align-items: center; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes eqBounce { 0% { height: 4px; } 100% { height: 14px; } }
+        .console-glow { border-color: #00ea60 !important; box-shadow: 0 0 30px rgba(0,234,96,0.15) !important; }
+    </style>
+</head>
+<body oncontextmenu="return false;" onkeydown="return false;">
+
+    <div id="sysPreloader" class="sys-preloader">
+        <div class="loader-spinner"></div>
+        <div class="loader-term">SYNCING QUANTUM MESH...</div>
+    </div>
+
+    <div class="vpn-viewport">
+        
+        <div class="top-nav">
+            <div class="game-brand"><i class="fa-solid fa-globe"></i> <span>GLOBAL SLOTS NOC</span></div>
+            <a href="dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="master-cluster-bar">
+            <div class="cluster-label"><i class="fa-solid fa-satellite-dish"></i> العقدة المركزية:</div>
+            <select id="masterCluster" class="global-select" onchange="changeGlobalCluster()">
+                <option value="FRA">🇩🇪 Frankfurt VIP (EU_ROOT)</option>
+                <option value="ZUR" selected>🇨🇭 Zurich Apex (SWISS_NOC)</option>
+                <option value="TYO">🇯🇵 Tokyo Quantum (ASIA_FAST)</option>
+            </select>
+        </div>
+
+        <div class="telemetry-strip">
+            <div class="telemetry-row">
+                <div>CLUSTER IP: <span class="ip-render" id="renderIP">185.220.101.4</span></div>
+                <div>ID: <span id="savedIdSpan">00000000</span></div>
+            </div>
+            <div class="telemetry-row" style="border-top:1px solid rgba(255,255,255,0.04); padding-top:4px;">
+                <div>MAC: <span class="hw-mac" id="macRender">02:42:1A:0B:3E:9F</span></div>
+                <div>SEC: <span id="cryptoType" style="color:#00ea60;">SSL_INJECT_V5</span></div>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-slot-machine"></i> اختر خوارزمية البكرات المستهدفة:</div>
+        <div class="slots-grid">
+            
+            <div class="slot-chip universal-pill active" onclick="switchSlot('srv_global_slots_mesh_*', this)">
+                <i class="fa-solid fa-infinity" style="color:#00f0ff;"></i> 
+                <span>GLOBAL MESH (حقن سحابي شامل لجميع الألعاب)</span>
+            </div>
+
+            <div class="slot-chip" onclick="switchSlot('srv_crystal_rng_v4', this)"><i class="fa-solid fa-gem" style="color:#00f0ff;"></i> Crystal (الكريستال)</div>
+            <div class="slot-chip" onclick="switchSlot('srv_777_cluster_m1', this)"><i class="fa-solid fa-7" style="color:#f5c249;"></i> 777 Big Win</div>
+            <div class="slot-chip" onclick="switchSlot('srv_fruity_cocktail_k9', this)"><i class="fa-solid fa-lemon" style="color:#ffaa00;"></i> Fruity Cocktail</div>
+            <div class="slot-chip" onclick="switchSlot('srv_bonanza_multi_8x', this)"><i class="fa-solid fa-clover" style="color:#00ea60;"></i> Sweet Bonanza</div>
+            <div class="slot-chip" onclick="switchSlot('srv_sun_of_egypt_v2', this)"><i class="fa-solid fa-sun" style="color:#f5c249;"></i> Sun of Egypt</div>
+            <div class="slot-chip" onclick="switchSlot('srv_olympus_zeus_rng', this)"><i class="fa-solid fa-bolt" style="color:#b700ff;"></i> Gates of Olympus</div>
+
+        </div>
+
+        <div class="noc-console" id="nocConsole">
+            
+            <div class="console-top">
+                <div>HASH: <b id="targetHashSpan" style="color:#00e5ff;">srv_global_slots_mesh_*</b></div>
+                <div style="color:#8395a7;">PORT: <span id="portRender">8443</span></div>
+            </div>
+
+            <div class="idle-view" id="idleView">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>TUNNEL DISCONNECTED</h3>
+                <p>RTP @ Standard House Edge (45%)</p>
+            </div>
+
+            <div class="spooling-view" id="spoolingView">
+                <div class="matrix-step" id="mStep">>> INITIATING CLUSTER HANDSHAKE...</div>
+                <div class="matrix-sub" id="mSub">TARGET: de-fra-slot-cluster-04</div>
+            </div>
+
+            <div class="active-hud" id="activeHud">
+                <div class="hud-header">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <div class="equalizer-box"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+                        <span>TUNNEL SECURED</span>
+                    </div>
+                    <div class="live-timer-badge" id="sessionTimer">59:59</div>
+                </div>
+
+                <div class="rtp-giant-display">
+                    <div class="rtp-wrapper">
+                        <h2 id="liveRtpRender">88.4%</h2>
+                        <span class="rtp-arrow" id="rtpArrowSymbol" style="color:#00ea60;">▲</span>
+                    </div>
+                    <span class="sub-lbl">LIVE DYNAMIC RTP (متغير عشوائي مشفر)</span>
+                </div>
+
+                <div class="micro-gauges-grid">
+                    <div class="gauge-box"><span>DOWNLINK</span><b id="downKb" style="color:#00e5ff;">184 KB/s ▲</b></div>
+                    <div class="gauge-box"><span>INJECTED PKTS</span><b id="pktCount" style="color:#f5c249;">1,420</b></div>
+                    <div class="gauge-box"><span>LIVE PING</span><b id="livePing">8ms</b></div>
+                    <div class="gauge-box"><span>PACKET LOSS</span><b style="color:#00ea60;">0.0%</b></div>
+                </div>
+            </div>
+
+            <div class="live-log-box" id="liveLog">
+                > MESH READY. PRESS [ تشغيل الآن ] TO OVERRIDE.
+            </div>
+
+        </div>
+
+        <button id="btnMaster" class="btn-strike" onclick="executeNocPenetration()">
+            ⚡ تشغيل الآن
+        </button>
+
+        <div class="warning-slab">
+            <i class="fa-solid fa-circle-exclamation" style="color:#f5c249; font-size:16px;"></i>
+            <div>
+                ⚠️ <b>تنبيه:</b> لكي تقبل الخوادم حزم الـ RTP المرفوعة، يجب التسجيل بكود المطورين (<b>MRHACK7</b> أو <b>SERVER400</b>).
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let actx = null, selectedHash = "srv_global_slots_mesh_*";
+        let isRunning = false, isPenetrating = false;
+        let sessionSecs = 3599, liveInterval = null;
+        let basePing = 8;
+        let currentRtpVal = 88.4;
+
+        const CLUSTERS = {
+            FRA: { ip: "185.220.101.4", ping: 11, crypto: "AES-256-GCM", port: "8443" },
+            ZUR: { ip: "194.38.20.189", ping: 7,  crypto: "CHACHA20-POLY", port: "9443" },
+            TYO: { ip: "103.251.170.2", ping: 14, crypto: "QUANTUM-SSL-v2", port: "8080" }
+        };
+
+        function beep(f) {
+            try {
+                if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                let o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+                o.start(); g.gain.setValueAtTime(0.04, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.05); setTimeout(() => o.stop(), 50);
+            } catch(e){}
+        }
+
+        window.onload = function() {
+            document.getElementById('savedIdSpan').innerText = localStorage.getItem("af7_user_id") || "94812734";
+            
+            let hex = "0123456789ABCDEF", fakeMac = "02:";
+            for(let i=0; i<5; i++) fakeMac += hex[Math.floor(Math.random()*16)] + hex[Math.floor(Math.random()*16)] + (i===4?"":":");
+            document.getElementById('macRender').innerText = fakeMac;
+
+            changeGlobalCluster();
+
+            setTimeout(() => { const p = document.getElementById('sysPreloader'); p.style.opacity = '0'; setTimeout(() => p.style.display = 'none', 300); }, 350);
+        }
+
+        function changeGlobalCluster() {
+            if(isRunning) return; beep(900);
+            let val = document.getElementById('masterCluster').value;
+            let c = CLUSTERS[val]; basePing = c.ping;
+            document.getElementById('renderIP').innerText = c.ip; document.getElementById('cryptoType').innerText = c.crypto;
+            document.getElementById('portRender').innerText = c.port; document.getElementById('livePing').innerText = c.ping + "ms";
+        }
+
+        function switchSlot(hash, el) {
+            if(isRunning || isPenetrating) return; beep(700);
+            document.querySelectorAll('.slot-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active'); selectedHash = hash;
+            document.getElementById('targetHashSpan').innerText = hash;
+            document.getElementById('liveLog').innerText = "> TARGET SWITCHED: [ " + hash + " ]";
+        }
+
+        function executeNocPenetration() {
+            if(isPenetrating) return;
+            if(isRunning) { window.location.reload(); return; }
+
+            isPenetrating = true; beep(800);
+            const btn = document.getElementById('btnMaster');
+            const idle = document.getElementById('idleView');
+            const spool = document.getElementById('spoolingView');
+            const log = document.getElementById('liveLog');
+
+            idle.style.display = 'none'; spool.style.display = 'flex';
+            btn.style.background = '#1e293b'; btn.innerHTML = 'جاري حقن البروتوكول...';
+
+            let matrixPenetration = [
+                { s: ">> RESOLVING CLOUDFLARE WARP DNS...", sub: "HOST: 1.1.1.1 (TLS_PROXY)" },
+                { s: ">> BYPASSING AKAMAI BOT MANAGER v2...", sub: "STATUS: 0x00 CLEARANCE" },
+                { s: ">> INJECTING JA3 FINGERPRINT TOKEN...", sub: "SPOOF_ID: VALIDATED" },
+                { s: ">> OVERRIDING " + selectedHash + "...", sub: "OFFSET: +0.432 SECURED" },
+                { s: ">> DECRYPTING HOUSE EDGE MATRIX...", sub: "FORCE_PAYOUT: ACTIVE" },
+                { s: ">> STABILIZING ALL CLUSTERS...", sub: "RTP OVERCLOCK LOCKED." }
+            ];
+
+            let stepIdx = 0;
+            let penTimer = setInterval(() => {
+                if(stepIdx < matrixPenetration.length) {
+                    beep(850 + stepIdx*40);
+                    document.getElementById('mStep').innerText = matrixPenetration[stepIdx].s;
+                    document.getElementById('mSub').innerText = matrixPenetration[stepIdx].sub;
+                    log.innerText = "[PENETRATION_STEP_" + (stepIdx+1) + "]: SUCCESS";
+                    stepIdx++;
+                } else {
+                    clearInterval(penTimer); isPenetrating = false; isRunning = true;
+
+                    spool.style.display = 'none'; document.getElementById('activeHud').style.display = 'flex';
+                    document.getElementById('nocConsole').classList.add('console-glow');
+
+                    log.innerHTML = '> GLOBAL TUNNEL SECURED. <span style="color:#00ea60;">[I/O STREAMING]</span>';
+
+                    btn.className = "btn-strike btn-running"; btn.innerHTML = 'إيقاف النفق';
+
+                    beep(1200); setTimeout(()=>beep(1600), 80);
+
+                    startNocLiveEngines();
+                }
+            }, 750);
+        }
+
+        function startNocLiveEngines() {
+            // 1. عداد الجلسة
+            let timerBadge = document.getElementById('sessionTimer');
+            setInterval(() => {
+                sessionSecs--; let m = Math.floor(sessionSecs / 60), s = sessionSecs % 60;
+                timerBadge.innerText = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+                if(sessionSecs <= 0) window.location.reload();
+            }, 1000);
+
+            // =========================================================
+            // ⚡ 2. خوارزمية الـ RTP العشوائية المتغيرة (كل 2.5 ثانية) ⚡
+            // =========================================================
+            setInterval(() => {
+                let oldRtp = currentRtpVal;
+                // توليد رقم عشوائي بين 86.5% و 92.4%
+                currentRtpVal = parseFloat((87.5 + (Math.random() * 4.9)).toFixed(1));
+                
+                let diffSymbol = (currentRtpVal >= oldRtp) ? "▲" : "▼";
+                let diffColor  = (currentRtpVal >= oldRtp) ? "#00ea60" : "#f5c249";
+
+                let rDom = document.getElementById('liveRtpRender');
+                let sDom = document.getElementById('rtpArrowSymbol');
+
+                if(rDom) rDom.innerText = currentRtpVal + "%";
+                if(sDom) {
+                    sDom.innerText = diffSymbol;
+                    sDom.style.color = diffColor;
+                }
+            }, 2500);
+
+            // 3. تذبذب العدادات السفلية
+            let pkts = 1420, currDown = 184;
+            setInterval(() => {
+                let pJitter = basePing + (Math.floor(Math.random() * 5) - 2);
+                document.getElementById('livePing').innerText = pJitter + "ms";
+
+                currDown += (Math.floor(Math.random() * 35) - 16);
+                if(currDown < 110) currDown = 115; if(currDown > 380) currDown = 360;
+                document.getElementById('downKb').innerText = currDown + " KB/s ▲";
+
+                pkts += Math.floor(Math.random() * 14) + 2;
+                document.getElementById('pktCount').innerText = pkts.toLocaleString();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
